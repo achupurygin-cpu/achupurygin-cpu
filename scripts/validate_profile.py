@@ -32,9 +32,6 @@ ALLOWED_EXTERNAL_HOSTS = {
 }
 
 FORBIDDEN_PHRASES = {
-    "visaradar": "private project name",
-    "vitrenta": "private project name",
-    "horizon": "private project name",
     "fignetic": "legacy brand",
     "n8n": "legacy positioning",
     "tilda": "legacy positioning",
@@ -48,6 +45,10 @@ FORBIDDEN_PHRASES = {
     "127.0.0.1": "local URL",
     "0.0.0.0": "local URL",
 }
+
+# Only the profile repository itself is approved for public links right now.
+# Add a repository here only after it has been approved for publication.
+ALLOWED_OWN_REPOS = {"achupurygin-cpu"}
 
 SECRET_PATTERNS = [
     (re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"), "GitHub personal access token"),
@@ -65,7 +66,7 @@ EMOJI_RE = re.compile(
     "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]"
 )
 PRIVATE_REPO_RE = re.compile(
-    r"github\.com/achupurygin-cpu/(devrelay|visaradar|vitrenta|horizon)\b",
+    r"github\.com/achupurygin-cpu/([A-Za-z0-9_.-]+)",
     re.IGNORECASE,
 )
 EXTERNAL_IMAGE_RE = re.compile(r"^(?:https?:)?//", re.IGNORECASE)
@@ -213,7 +214,13 @@ def main() -> int:
         if pattern.search(lower):
             errors.append(f"README.md contains forbidden {reason}: {phrase}")
     if PRIVATE_REPO_RE.search(text):
-        errors.append("README.md links to a private repository")
+        for match in PRIVATE_REPO_RE.finditer(text):
+            repo = match.group(1).lower()
+            if repo not in ALLOWED_OWN_REPOS:
+                errors.append(
+                    "README.md links to an own repository that is not approved for publication: "
+                    f"{repo}"
+                )
 
     for pattern, label in SECRET_PATTERNS:
         if pattern.search(text):
