@@ -4,7 +4,7 @@
 
 **Artem Chupurygin**
 
-**Software Developer & Product Builder** · [Telegram](https://t.me/quirkyranger)
+**Software Developer & Product Builder** ·&nbsp;[Telegram](https://t.me/quirkyranger)
 
 *Building tools that make technology more useful.*
 
@@ -20,17 +20,17 @@ I work across frontend, backend, and automation, turning practical problems into
 
 A developer tool for remotely managing AI agents, terminals, projects, and locally hosted websites from another device. Planned as a free, open-source release.
 
-<div align="center"><img src="assets/projects/devrelay-strip.svg" alt="Abstract relay bus connecting AI agent, terminal, browser, and API modules. Conceptual graphic, not a product interface." width="88%"></div>
+<div align="center"><img src="assets/projects/devrelay-strip.svg" alt="Abstract relay bus connecting AI agent, terminal, browser, and API modules. Conceptual graphic, not a product interface." width="100%"></div>
 
 ### 02 — PageLoom
 
-<img src="assets/projects/marks/mark-pageloom.svg" width="20" height="20" alt=""> **Browser Extensions / Developer Tools** · *Available on Chrome Web Store*
+<img src="assets/projects/marks/mark-pageloom.svg" width="20" height="20" alt=""> **Browser Extensions / Developer Tools** ·&nbsp;*Available on Chrome Web Store*
 
 A browser extension for full-page screenshots, image editing, visual comparison, and local capture workflows.
 
 [View PageLoom on the Chrome Web Store →](https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban)
 
-<div align="center"><a href="https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban"><img src="assets/projects/pageloom.webp" alt="PageLoom editor showing a real annotated page, annotation tools, and export controls" width="88%"></a></div>
+<div align="center"><a href="https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban"><img src="assets/projects/pageloom.webp" alt="PageLoom editor showing a real annotated page, annotation tools, and export controls" width="85%"></a></div>
 
 Published by Viremo Labs.
 
@@ -42,7 +42,7 @@ A medical tourism website helping patients explore treatment options, understand
 
 [Visit amurmedtour.ru →](https://amurmedtour.ru/)
 
-<div align="center"><a href="https://amurmedtour.ru/"><img src="assets/projects/amurmedtour.webp" alt="AmurMedTour homepage presenting treatment in Heihe and travel support" width="88%"></a></div>
+<div align="center"><a href="https://amurmedtour.ru/"><img src="assets/projects/amurmedtour.webp" alt="AmurMedTour homepage presenting treatment in Heihe and travel support" width="85%"></a></div>
 
 ### 04 — Passfera
 
