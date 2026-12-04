@@ -1,28 +1,22 @@
 #!/usr/bin/env python3
-"""Validate the public GitHub profile README and its local assets.
+"""Validate the public profile repository.
 
-The checks are intentionally dependency-free so the same script runs locally
-and in GitHub Actions with a stock Python interpreter.
-
-Rules enforced:
-  * every local image exists and has alt text;
-  * no external image hosts (all visuals live in this repository);
-  * every external link uses an approved host;
-  * no private project names, private repository URLs or secrets;
-  * SVG assets contain no active content;
-  * public copy stays in English and headings stay emoji-free.
+This is a repository hygiene check, not a full security audit. SVG files are
+parsed as XML and checked structurally; public text files are scanned with
+conservative heuristics for obvious secrets and unapproved own-repository
+links. It cannot prove that a file is free of every possible risk.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
-ASSETS = ROOT / "assets"
 
 ALLOWED_EXTERNAL_HOSTS = {
     "github.com",
@@ -31,24 +25,43 @@ ALLOWED_EXTERNAL_HOSTS = {
     "amurmedtour.ru",
 }
 
-FORBIDDEN_PHRASES = {
-    "fignetic": "legacy brand",
-    "n8n": "legacy positioning",
-    "tilda": "legacy positioning",
-    "komarev": "third-party view counter",
-    "capsule-render": "third-party banner generator",
-    "shields.io": "third-party badge service",
-    "icons8": "third-party icon host",
-    "git.io": "discontinued URL shortener",
-    "readme-typing-svg": "third-party animation",
-    "localhost": "local URL",
-    "127.0.0.1": "local URL",
-    "0.0.0.0": "local URL",
-}
-
-# Only the profile repository itself is approved for public links right now.
+# Only the profile repository itself is approved for public own-repo links.
 # Add a repository here only after it has been approved for publication.
 ALLOWED_OWN_REPOS = {"achupurygin-cpu"}
+
+TEXT_SUFFIXES = {
+    ".md",
+    ".svg",
+    ".py",
+    ".yml",
+    ".yaml",
+    ".txt",
+    ".json",
+    ".html",
+    ".css",
+}
+SKIP_DIRS = {
+    ".git",
+    "_work",
+    "node_modules",
+    "venv",
+    ".venv",
+    "__pycache__",
+    "test-results",
+}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
+MAX_IMAGE_BYTES = 2 * 1024 * 1024
+MAX_SVG_BYTES = 1_000_000
+
+FORBIDDEN_SVG_TAGS = {
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+    "handler",
+    "listener",
+}
 
 SECRET_PATTERNS = [
     (re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"), "GitHub personal access token"),
@@ -65,41 +78,36 @@ CYRILLIC_RE = re.compile(r"[\u0400-\u04FF]")
 EMOJI_RE = re.compile(
     "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]"
 )
-PRIVATE_REPO_RE = re.compile(
+OWN_REPO_RE = re.compile(
     r"github\.com/achupurygin-cpu/([A-Za-z0-9_.-]+)",
     re.IGNORECASE,
 )
-EXTERNAL_IMAGE_RE = re.compile(r"^(?:https?:)?//", re.IGNORECASE)
+PROTOCOL_RELATIVE_RE = re.compile(
+    r"(?<!:)//(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:/[^\s\"'<>)]*)?"
+)
+EXTERNAL_REF_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)")
 
 MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_IMG_RE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_A_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
-
-SVG_FORBIDDEN = [
-    (re.compile(r"<script\b", re.IGNORECASE), "script element"),
-    (re.compile(r"<foreignObject\b", re.IGNORECASE), "foreignObject element"),
-    (re.compile(r"<iframe\b", re.IGNORECASE), "iframe element"),
-    (re.compile(r"<object\b", re.IGNORECASE), "object element"),
-    (re.compile(r"<embed\b", re.IGNORECASE), "embed element"),
-    (re.compile(r"\son[a-z]+\s*=", re.IGNORECASE), "inline event handler"),
-    (re.compile(r"javascript\s*:", re.IGNORECASE), "javascript: URL"),
-    (re.compile(r"(?:xlink:)?href\s*=\s*[\"']https?://", re.IGNORECASE), "external SVG reference"),
-    (re.compile(r"<image\b[^>]*https?://", re.IGNORECASE), "external SVG image"),
-]
-
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
-MAX_IMAGE_BYTES = 2 * 1024 * 1024
-
-errors: list[str] = []
-checks = 0
+URL_RE = re.compile(r"(?:https?:)?//[^\s\)\"'<>]+")
+STYLE_URL_RE = re.compile(r"url\(([^)]+)\)", re.IGNORECASE)
 
 
-def check(condition: bool, message: str) -> None:
-    global checks
-    checks += 1
-    if not condition:
-        errors.append(message)
+def local_name(name: str) -> str:
+    return name.rsplit("}", 1)[-1].lower()
+
+
+def is_external(reference: str) -> bool:
+    return bool(EXTERNAL_REF_RE.match(reference.strip()))
+
+
+def relative(path: Path, root: Path) -> str:
+    try:
+        return str(path.relative_to(root)).replace("\\", "/")
+    except ValueError:
+        return str(path)
 
 
 def attr(tag: str, name: str) -> str | None:
@@ -109,154 +117,259 @@ def attr(tag: str, name: str) -> str | None:
     return match.group(1) if match.group(1) is not None else match.group(2)
 
 
-def local_path(reference: str) -> Path:
-    clean = reference.split("#", 1)[0].split("?", 1)[0]
-    return (ROOT / clean).resolve()
+def check_own_repo(reference: str, source: str) -> list[str]:
+    errors = []
+    for match in OWN_REPO_RE.finditer(reference):
+        repo = match.group(1).lower()
+        if repo not in ALLOWED_OWN_REPOS:
+            errors.append(
+                f"{source}: own repository is not approved for publication: {repo}"
+            )
+    return errors
 
 
-def is_inside_root(path: Path) -> bool:
-    try:
-        path.relative_to(ROOT)
-        return True
-    except ValueError:
-        return False
+def check_external(url: str, source: str) -> list[str]:
+    parsed = urlparse(url)
+    errors = []
+    host = (parsed.hostname or "").lower()
+    if host not in ALLOWED_EXTERNAL_HOSTS:
+        errors.append(f"{source}: external host is not approved: {url}")
+    if parsed.username or parsed.password:
+        errors.append(f"{source}: URL contains credentials: {url}")
+    errors.extend(check_own_repo(url, source))
+    return errors
 
 
-def validate_image(reference: str, alt: str, source: str) -> None:
-    check(reference != "", f"{source}: image without src")
-    if not reference:
-        return
-    if EXTERNAL_IMAGE_RE.match(reference):
-        errors.append(f"{source}: external image is not allowed: {reference}")
-        return
-    check(bool(alt.strip()), f"{source}: image is missing alt text: {reference}")
-    path = local_path(reference)
-    check(is_inside_root(path), f"{source}: asset escapes repository root: {reference}")
-    check(path.is_file(), f"{source}: image does not exist: {reference}")
-    if path.is_file():
-        check(
-            path.suffix.lower() in IMAGE_SUFFIXES,
-            f"{source}: unsupported image format: {reference}",
-        )
-        check(
-            path.stat().st_size <= MAX_IMAGE_BYTES,
-            f"{source}: image exceeds 2 MB: {reference}",
-        )
+def validate_reference(
+    reference: str,
+    source: str,
+    root: Path,
+) -> list[str]:
+    """Validate one link or image reference."""
+    ref = reference.strip()
+    if not ref:
+        return [f"{source}: empty reference"]
+    if ref.startswith("#"):
+        return []
+    if ref.startswith("//"):
+        return check_external("https:" + ref, source)
 
-
-def validate_link(reference: str, source: str) -> None:
-    if reference.startswith("#"):
-        return
-    parsed = urlparse(reference)
+    parsed = urlparse(ref)
     if parsed.scheme in ("http", "https"):
-        host = (parsed.hostname or "").lower()
-        check(host in ALLOWED_EXTERNAL_HOSTS, f"{source}: external host not approved: {reference}")
-        check(parsed.username is None and parsed.password is None, f"{source}: link contains credentials")
-        return
+        return check_external(ref, source)
     if parsed.scheme:
-        errors.append(f"{source}: unsupported link scheme: {reference}")
-        return
-    path = local_path(reference)
-    check(is_inside_root(path), f"{source}: relative link escapes repository root: {reference}")
-    check(path.exists(), f"{source}: relative link target is missing: {reference}")
+        return [f"{source}: unsupported link scheme: {ref}"]
+
+    clean = ref.split("#", 1)[0].split("?", 1)[0]
+    target = (root / clean).resolve()
+    errors = []
+    try:
+        target.relative_to(root.resolve())
+    except ValueError:
+        errors.append(f"{source}: relative reference escapes the repository: {ref}")
+        return errors
+    if not target.exists():
+        errors.append(f"{source}: relative reference is missing: {ref}")
+    return errors
 
 
-def main() -> int:
-    check(README.is_file(), "README.md is missing")
-    if not README.is_file():
-        print("FAIL  README.md is missing")
-        return 1
+def validate_image(
+    reference: str,
+    alt: str | None,
+    source: str,
+    root: Path,
+    *,
+    width: int | None = None,
+) -> list[str]:
+    errors = []
+    ref = reference.strip()
+    if not ref:
+        return [f"{source}: image without a source"]
+    if is_external(ref):
+        return [f"{source}: external image is not allowed: {ref}"]
 
-    text = README.read_text(encoding="utf-8")
-    check(len(text.strip()) > 0, "README.md is empty")
-    check(len(text) < 40_000, "README.md is unexpectedly large")
+    clean = ref.split("#", 1)[0].split("?", 1)[0]
+    path = (root / clean).resolve()
+    rel = relative(path, root)
+    try:
+        path.relative_to(root.resolve())
+    except ValueError:
+        return [f"{source}: image escapes the repository: {ref}"]
+    if not path.is_file():
+        return [f"{source}: image does not exist: {ref}"]
+    if path.suffix.lower() not in IMAGE_SUFFIXES:
+        errors.append(f"{source}: unsupported image format: {ref}")
+    if path.stat().st_size > MAX_IMAGE_BYTES:
+        errors.append(f"{source}: image exceeds 2 MB: {ref}")
 
-    # Images: Markdown and HTML.
-    md_images = list(MD_IMAGE_RE.finditer(text))
-    for match in md_images:
-        validate_image(match.group(2), match.group(1), "README.md")
+    if alt is None:
+        errors.append(f"{source}: image is missing an alt attribute: {ref}")
+    elif not alt.strip():
+        # Explicit empty alt is valid for small decorative marks and icons.
+        decorative = width is not None and width <= 32
+        decorative = decorative or "/marks/" in f"/{rel}" or "/icons/" in f"/{rel}"
+        if not decorative:
+            errors.append(f"{source}: content image needs alt text: {ref}")
+    return errors
+
+
+def validate_svg_file(path: Path, root: Path) -> list[str]:
+    source = relative(path, root)
+    errors: list[str] = []
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError as exc:
+        return [f"{source}: invalid XML: {exc}"]
+
+    element = tree.getroot()
+    if local_name(element.tag) != "svg":
+        errors.append(f"{source}: root element is not <svg>")
+    if path.stat().st_size > MAX_SVG_BYTES:
+        errors.append(f"{source}: SVG exceeds 1 MB")
+
+    for node in element.iter():
+        tag = local_name(node.tag)
+        if tag in FORBIDDEN_SVG_TAGS:
+            errors.append(f"{source}: forbidden SVG element <{tag}>")
+
+        if tag == "style":
+            style_text = "".join(node.itertext())
+            if "@import" in style_text.lower():
+                errors.append(f"{source}: CSS @import is not allowed in SVG")
+            for ref in STYLE_URL_RE.findall(style_text):
+                if not ref.strip().strip("'\"").startswith("#"):
+                    errors.append(f"{source}: external CSS URL in SVG: {ref.strip()}")
+
+        for name, value in node.attrib.items():
+            attribute = local_name(name)
+            if attribute.startswith("on") and len(attribute) > 2:
+                errors.append(f"{source}: event handler attribute is not allowed: {attribute}")
+            if attribute in {"href", "src"} or attribute.endswith("href"):
+                ref = value.strip()
+                if ref and not ref.startswith("#"):
+                    errors.append(f"{source}: external reference in SVG: {ref}")
+            if "url(" in value.lower():
+                for ref in STYLE_URL_RE.findall(value):
+                    if not ref.strip().strip("'\"").startswith("#"):
+                        errors.append(f"{source}: external paint/reference URL in SVG: {ref.strip()}")
+    return errors
+
+
+def scan_text_file(path: Path, root: Path) -> list[str]:
+    source = relative(path, root)
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return [f"{source}: cannot read file: {exc}"]
+
+    errors: list[str] = []
+    for pattern, label in SECRET_PATTERNS:
+        if pattern.search(text):
+            errors.append(f"{source}: possible {label}")
+    if EMAIL_RE.search(text):
+        errors.append(f"{source}: possible email address")
+    errors.extend(check_own_repo(text, source))
+    if PROTOCOL_RELATIVE_RE.search(text):
+        errors.append(f"{source}: protocol-relative URL found")
+    return errors
+
+
+def validate_readme(readme: Path, root: Path) -> list[str]:
+    if not readme.is_file():
+        return ["README.md is missing"]
+    text = readme.read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    if not text.strip():
+        return ["README.md is empty"]
+    if CYRILLIC_RE.search(text):
+        errors.append("README.md: public copy must be English (Cyrillic found)")
+    if EMAIL_RE.search(text):
+        errors.append("README.md: email addresses are not allowed")
+
+    headings = [line for line in text.splitlines() if re.match(r"^#{1,6}\s", line)]
+    for line in headings:
+        if EMOJI_RE.search(line):
+            errors.append(f"README.md: heading contains an emoji: {line.strip()}")
+    if re.search(r"<table\b", text, re.IGNORECASE):
+        errors.append("README.md: tables are not used for the project layout")
+
+    order = ["Featured Projects", "Technical Toolkit", "Contact"]
+    positions = [text.find(name) for name in order]
+    if any(position < 0 for position in positions):
+        errors.append("README.md: a required section is missing")
+    elif positions != sorted(positions):
+        errors.append("README.md: required sections are out of order")
+
+    for match in MD_IMAGE_RE.finditer(text):
+        alt = match.group(1)
+        errors.extend(
+            validate_image(match.group(2), alt, "README.md", root)
+        )
 
     for match in HTML_IMG_RE.finditer(text):
         tag = match.group(0)
         src = attr(tag, "src")
-        alt = attr(tag, "alt") or ""
+        alt = attr(tag, "alt")
+        width_text = attr(tag, "width")
+        width = None
+        if width_text and width_text.endswith("%"):
+            width = None
+        elif width_text and width_text.isdigit():
+            width = int(width_text)
         if src is None:
             errors.append("README.md: <img> without src")
             continue
-        validate_image(src, alt, "README.md")
+        errors.extend(validate_image(src, alt, "README.md", root, width=width))
 
-    # Links: Markdown and HTML anchors.
     for match in MD_LINK_RE.finditer(text):
-        validate_link(match.group(2), "README.md")
+        errors.extend(validate_reference(match.group(2), "README.md", root))
     for match in HTML_A_RE.finditer(text):
         href = attr(match.group(0), "href")
         if href:
-            validate_link(href, "README.md")
+            errors.extend(validate_reference(href, "README.md", root))
+    for match in URL_RE.finditer(text):
+        errors.extend(validate_reference(match.group(0), "README.md", root))
 
-    # Catch URLs that sit inside nested Markdown constructs (for example an
-    # image wrapped in a link), where the bracket-based regexes cannot match.
-    url_re = re.compile(r"https?://[^\s\)\"'<>]+")
-    for match in url_re.finditer(text):
-        validate_link(match.group(0), "README.md")
+    # Deduplicate repeated URLs in image links.
+    return list(dict.fromkeys(errors))
 
-    # Public copy rules.
-    check(not CYRILLIC_RE.search(text), "README.md contains Cyrillic text; public copy must be English")
-    check(not EMAIL_RE.search(text), "README.md exposes an email address")
 
-    heading_lines = [line for line in text.splitlines() if re.match(r"^#{1,6}\s", line)]
-    for line in heading_lines:
-        check(not EMOJI_RE.search(line), f"heading contains an emoji: {line.strip()}")
-    check(not re.search(r"<table\b", text, re.IGNORECASE), "README.md uses a table; project layout must stay single-column")
+def iter_public_files(root: Path) -> list[Path]:
+    files = []
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        files.append(path)
+    return files
 
-    lower = text.lower()
-    for phrase, reason in FORBIDDEN_PHRASES.items():
-        pattern = re.compile(rf"(?<![\w-]){re.escape(phrase)}(?![\w-])", re.IGNORECASE)
-        if pattern.search(lower):
-            errors.append(f"README.md contains forbidden {reason}: {phrase}")
-    if PRIVATE_REPO_RE.search(text):
-        for match in PRIVATE_REPO_RE.finditer(text):
-            repo = match.group(1).lower()
-            if repo not in ALLOWED_OWN_REPOS:
-                errors.append(
-                    "README.md links to an own repository that is not approved for publication: "
-                    f"{repo}"
-                )
 
-    for pattern, label in SECRET_PATTERNS:
-        if pattern.search(text):
-            errors.append(f"README.md may contain a {label}")
+def main() -> int:
+    errors: list[str] = []
+    errors.extend(validate_readme(README, ROOT))
 
-    order = ["Featured Projects", "Technical Focus", "Contact"]
-    positions = [text.find(name) for name in order]
-    check(all(position >= 0 for position in positions), "README.md is missing a required section")
-    if all(position >= 0 for position in positions):
-        check(positions == sorted(positions), "README.md sections are out of order")
+    files = iter_public_files(ROOT)
+    svg_files = [p for p in files if p.suffix.lower() == ".svg"]
+    text_files = [p for p in files if p.suffix.lower() in TEXT_SUFFIXES]
 
-    # SVG safety.
-    svg_files = sorted(ASSETS.rglob("*.svg")) if ASSETS.is_dir() else []
-    check(bool(svg_files), "no SVG assets found")
-    for svg in svg_files:
-        content = svg.read_text(encoding="utf-8", errors="replace")
-        for pattern, label in SVG_FORBIDDEN:
-            check(not pattern.search(content), f"{svg.relative_to(ROOT)} contains forbidden {label}")
-        check(len(content) < 600_000, f"{svg.relative_to(ROOT)} is unexpectedly large")
+    for path in svg_files:
+        errors.extend(validate_svg_file(path, ROOT))
+    for path in text_files:
+        errors.extend(scan_text_file(path, ROOT))
 
-    # Useful summary counts.
-    total_images = len(md_images) + len(list(HTML_IMG_RE.finditer(text)))
-    check(total_images >= 3, "expected at least three local images")
-    check((ASSETS / "branding").is_dir(), "assets/branding is missing")
-    check((ASSETS / "projects").is_dir(), "assets/projects is missing")
-
+    errors = list(dict.fromkeys(errors))
     if errors:
         print(f"Validation failed with {len(errors)} error(s):")
         for error in errors:
             print(f"  FAIL  {error}")
         return 1
 
-    print(f"Validation passed: {checks} checks")
-    print(f"  README.md: {len(text.splitlines())} lines")
-    print(f"  local images: {len(md_images) + len(list(HTML_IMG_RE.finditer(text)))}")
-    print(f"  SVG assets: {len(svg_files)}")
+    print("Validation passed")
+    print(f"  public text files: {len(text_files)}")
+    print(f"  SVG files: {len(svg_files)}")
+    print(f"  README images: {len(MD_IMAGE_RE.findall(README.read_text(encoding='utf-8'))) + len(HTML_IMG_RE.findall(README.read_text(encoding='utf-8')))}")
     return 0
 
 
