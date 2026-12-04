@@ -2,7 +2,7 @@
   <img src="assets/branding/banner-product-builder.svg" alt="Artem Chupurygin — Software Developer and Product Builder. Graphite engineering diagram connecting AI agent, terminal, browser, and API modules." width="100%">
 </div>
 
-# Artem Chupurygin
+**Artem Chupurygin**
 
 **Software Developer & Product Builder** · [Telegram](https://t.me/quirkyranger)
 
@@ -12,8 +12,6 @@ I'm a software developer and business informatics student building developer too
 
 I work across frontend, backend, and automation, turning practical problems into useful software.
 
----
-
 ## Featured Projects
 
 ### 01 — DevRelay
@@ -22,7 +20,7 @@ I work across frontend, backend, and automation, turning practical problems into
 
 A developer tool for remotely managing AI agents, terminals, projects, and locally hosted websites from another device. Planned as a free, open-source release.
 
-<img src="assets/projects/devrelay-strip.svg" alt="Abstract relay bus connecting AI agent, terminal, browser, and API modules. Conceptual graphic, not a product interface." width="100%">
+<div align="center"><img src="assets/projects/devrelay-strip.svg" alt="Abstract relay bus connecting AI agent, terminal, browser, and API modules. Conceptual graphic, not a product interface." width="90%"></div>
 
 ### 02 — PageLoom
 
@@ -32,7 +30,7 @@ A browser extension for full-page screenshots, image editing, visual comparison,
 
 [View PageLoom on the Chrome Web Store →](https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban)
 
-<a href="https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban"><img src="assets/projects/pageloom.webp" alt="PageLoom editor showing a real annotated page, annotation tools, and export controls" width="100%"></a>
+<div align="center"><a href="https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban"><img src="assets/projects/pageloom.webp" alt="PageLoom editor showing a real annotated page, annotation tools, and export controls" width="90%"></a></div>
 
 Published by Viremo Labs.
 
@@ -44,7 +42,7 @@ A medical tourism website helping patients explore treatment options, understand
 
 [Visit amurmedtour.ru →](https://amurmedtour.ru/)
 
-<a href="https://amurmedtour.ru/"><img src="assets/projects/amurmedtour.webp" alt="AmurMedTour homepage presenting treatment in Heihe and travel support" width="100%"></a>
+<div align="center"><a href="https://amurmedtour.ru/"><img src="assets/projects/amurmedtour.webp" alt="AmurMedTour homepage presenting treatment in Heihe and travel support" width="90%"></a></div>
 
 ### 04 — Passfera
 
@@ -52,9 +50,7 @@ A medical tourism website helping patients explore treatment options, understand
 
 A digital product focused on simplifying visa-related processes.
 
-<img src="assets/projects/passfera-line.svg" alt="Abstract route line for Passfera, a travel technology product in development." width="100%">
-
----
+<div align="center"><img src="assets/projects/passfera-line.svg" alt="Abstract route line for Passfera, a travel technology product in development." width="90%"></div>
 
 ## Technical Toolkit
 
@@ -63,8 +59,6 @@ A digital product focused on simplifying visa-related processes.
 <img src="assets/icons/nextdotjs.svg" width="18" height="18" alt=""> Next.js &nbsp;·&nbsp; <img src="assets/icons/postgresql.svg" width="18" height="18" alt=""> PostgreSQL &nbsp;·&nbsp; <img src="assets/icons/docker.svg" width="18" height="18" alt=""> Docker &nbsp;·&nbsp; <img src="assets/icons/git.svg" width="18" height="18" alt=""> Git
 
 Also: FastAPI · Node.js · Tailwind CSS · SQLAlchemy · GitHub Actions · Playwright · Chrome MV3 · pytest
-
----
 
 ## Contact
 
