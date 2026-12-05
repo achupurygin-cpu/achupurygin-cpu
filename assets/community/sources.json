@@ -27,7 +27,7 @@
     "sha256": "ef36f68e9f91777494d93f0f9cf7694ac92cfeab973fda19d2fedbfd18fa9954",
     "url": "https://img.shields.io/badge/GitHub-2D4789?style=for-the-badge&logo=github&logoColor=white"
   },
-  "header.svg": {
+  "header-waving.svg": {
     "sha256": "b274e71db4cdee4e9fcc2c51da24b3b33dadd314e81c5b3d4678a734ccdb0520",
     "url": "https://capsule-render.vercel.app/api?type=waving&height=178&color=0%3A080F24%2C48%3A10204A%2C100%3A2D1248&section=header&text=Artem+Chupurygin&fontColor=FFFFFF&fontSize=67&fontAlignY=35"
   },

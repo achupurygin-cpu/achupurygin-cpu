@@ -1,5 +1,5 @@
 <div align="center">
-  <p><img src="assets/community/header.svg" alt="Artem Chupurygin" width="100%"></p>
+  <p><img src="assets/community/header-waving.svg" alt="Artem Chupurygin" width="100%"></p>
   <p><strong>Software Developer &amp; Product Builder</strong></p>
   <p>
     <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram" width="134"></a>
