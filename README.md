@@ -43,12 +43,16 @@ A digital product focused on simplifying visa-related processes.
 ## Tech Stack
 
 <div align="center">
-  <p><strong>Languages &amp; Frontend</strong><br>
-  <img src="assets/community/languages.svg" alt="Language icons" width="201"> <img src="assets/community/frontend-1.svg" alt="Frontend framework icons" width="149"> <img src="assets/community/frontend-2.svg" alt="Frontend tooling icons" width="149"><br>
-  Python · TypeScript · JavaScript · SQL<br>
+  <p><strong>Languages</strong><br>
+  <img src="assets/community/languages.svg" alt="Language icons" width="196"><br>
+  Python · TypeScript · JavaScript · SQL</p>
+  <p><strong>Frontend</strong><br>
+  <img src="assets/community/frontend-1.svg" alt="Frontend framework icons" width="149"> <img src="assets/community/frontend-2.svg" alt="Frontend tooling icons" width="149"><br>
   React · Next.js · Tailwind CSS · Vite · HTML · CSS</p>
-  <p><strong>Backend &amp; Tools</strong><br>
-  <img src="assets/community/backend.svg" alt="Backend icons" width="201"> <img src="assets/community/tools-1.svg" alt="Infrastructure and tool icons" width="149"> <img src="assets/community/tools-2.svg" alt="Testing and browser extension icons" width="97"><br>
-  Node.js · FastAPI · PostgreSQL · SQLAlchemy<br>
+  <p><strong>Backend</strong><br>
+  <img src="assets/community/backend.svg" alt="Backend icons" width="196"><br>
+  Node.js · FastAPI · PostgreSQL · SQLAlchemy</p>
+  <p><strong>Infrastructure &amp; Tools</strong><br>
+  <img src="assets/community/tools.svg" alt="Infrastructure and tool icons" width="247"><br>
   Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)</p>
 </div>

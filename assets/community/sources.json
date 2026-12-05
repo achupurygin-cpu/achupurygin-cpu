@@ -28,8 +28,8 @@
     "url": "https://img.shields.io/badge/GitHub-2D4789?style=for-the-badge&logo=github&logoColor=white"
   },
   "header.svg": {
-    "sha256": "4e5016b2f5d8e2372c29583fb9a2b6596cb924d135c7466f0d70715fdb216ef4",
-    "url": "https://capsule-render.vercel.app/api?type=soft&height=174&color=0%3A101938%2C48%3A263F88%2C100%3A542988&section=header&text=Artem+Chupurygin&fontColor=F6F8FF&fontSize=67&fontAlignY=53"
+    "sha256": "b274e71db4cdee4e9fcc2c51da24b3b33dadd314e81c5b3d4678a734ccdb0520",
+    "url": "https://capsule-render.vercel.app/api?type=waving&height=178&color=0%3A080F24%2C48%3A10204A%2C100%3A2D1248&section=header&text=Artem+Chupurygin&fontColor=FFFFFF&fontSize=67&fontAlignY=35"
   },
   "languages.svg": {
     "sha256": "fd4a3f6ff1abbd839cedba46cb0f447824fd610cbb05423e653bb07504bd547c",
@@ -47,13 +47,9 @@
     "sha256": "75af874b168bc2ea0fc80d7b8af64540b583faf7dc00f795e72852e8dd376981",
     "url": "https://img.shields.io/badge/Telegram-2D4789?style=for-the-badge&logo=telegram&logoColor=white"
   },
-  "tools-1.svg": {
-    "sha256": "05896c4b6761db36e3ab4fd8ba68f0f7aba4305348c2b15c269a8ed5b8962abb",
-    "url": "https://skills.syvixor.com/api/icons?i=docker%2Cgit%2Cgithubactions&theme=dark&perline=3"
-  },
-  "tools-2.svg": {
-    "sha256": "67810cae90c7568c57c3abb93d816219feb1f429f80c10e749144ee055abd61f",
-    "url": "https://skills.syvixor.com/api/icons?i=playwright%2Cgooglechrome&theme=dark&perline=2"
+  "tools.svg": {
+    "sha256": "a84e23201d9b129ccd17f82e1fe80d3c09579cabec0b23d35b5221bec1c57cca",
+    "url": "https://skills.syvixor.com/api/icons?i=docker%2Cgit%2Cgithubactions%2Cplaywright%2Cgooglechrome&theme=dark&perline=5"
   },
   "typing.svg": {
     "sha256": "20978d2631c4929c9b0dcde126067b4a7d80376e9bffcb6f598e787d721fa908",
