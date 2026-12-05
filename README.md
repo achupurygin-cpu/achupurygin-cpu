@@ -18,25 +18,27 @@ I'm Artem Chupurygin, a business informatics student building practical software
 
 ### DevRelay
 
-A developer tool for **remotely managing AI agents, terminals, projects, and locally hosted websites** from another device. Planned as a free, open-source release.
+> **Developer Tools · AI**<br>A developer tool for remotely managing AI agents, terminals, projects, and locally hosted websites.<br>*Planned as a free, open-source release.*
+>
+> ![In active development](assets/community/devrelay.svg)
 
-![In active development](assets/community/devrelay.svg)
+---
 
 ### PageLoom
 
-A browser extension for full-page screenshots, image editing, visual comparison, and local capture workflows. Published by Viremo Labs.
+**Browser Extension**<br>A browser extension for full-page screenshots, image editing, and visual comparison.<br>*Published by Viremo Labs.*
 
 ![Available](assets/community/pageloom.svg) [![Chrome Web Store](assets/community/chrome-store.svg)](https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban)
 
 ### AmurMedTour
 
-A medical tourism website helping patients explore treatment options, understand travel logistics, and connect with service coordinators.
+**Web Development**<br>A medical tourism website helping patients explore treatment options and travel logistics.
 
 ![Live](assets/community/amurmedtour.svg) [![Visit Website](assets/community/website.svg)](https://amurmedtour.ru/)
 
 ### Passfera
 
-A digital product focused on simplifying visa-related processes.
+**Travel Technology**<br>A digital product focused on simplifying visa-related processes.
 
 ![In development](assets/community/passfera.svg)
 
