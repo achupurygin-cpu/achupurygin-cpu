@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
+from base64 import b64decode
+from hashlib import sha256
 from html import unescape
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -58,6 +60,16 @@ SKIP_DIRS = {
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_SVG_BYTES = 1_000_000
+
+# Shields serializes its stock contact marks as embedded SVG <image>s.
+# Review new logo bytes before updating these pins; all other data URLs fail.
+SHIELDS_LOGO_DIGESTS = {
+    "assets/community/github.svg": "09e8e8015b71b09dbb164eb3792a6c88f380cfb72261eeab1ccc1648505343da",
+    "assets/community/telegram.svg": "a2fae1f69c2339c320534ea7265db6063bba4d6e3a238a252b3cf61ef7003088",
+}
+SVG_IMAGE_TAG = "{http://www.w3.org/2000/svg}image"
+SVG_IMAGE_HREFS = {"href", "{http://www.w3.org/1999/xlink}href"}
+SVG_DATA_PREFIX = "data:image/svg+xml;base64,"
 
 FORBIDDEN_SVG_TAGS = {
     "script",
@@ -236,6 +248,19 @@ def validate_image(
     return errors
 
 
+def is_pinned_shields_logo(source: str, tag: str, name: str, ref: str) -> bool:
+    digest = SHIELDS_LOGO_DIGESTS.get(source)
+    if not digest or tag != SVG_IMAGE_TAG or name not in SVG_IMAGE_HREFS:
+        return False
+    if not ref.startswith(SVG_DATA_PREFIX) or len(ref) > 2048:
+        return False
+    try:
+        logo = b64decode(ref[len(SVG_DATA_PREFIX):], validate=True)
+    except ValueError:
+        return False
+    return sha256(logo).hexdigest() == digest
+
+
 def validate_svg_file(path: Path, root: Path) -> list[str]:
     source = relative(path, root)
     errors: list[str] = []
@@ -270,7 +295,11 @@ def validate_svg_file(path: Path, root: Path) -> list[str]:
             if attribute in {"href", "src"} or attribute.endswith("href"):
                 ref = value.strip()
                 if ref and not ref.startswith("#"):
-                    errors.append(f"{source}: external reference in SVG: {ref}")
+                    if ref.lower().startswith("data:"):
+                        if not is_pinned_shields_logo(source, node.tag, name, ref):
+                            errors.append(f"{source}: unapproved embedded SVG logo")
+                    else:
+                        errors.append(f"{source}: external reference in SVG: {ref}")
             if "url(" in value.lower():
                 for ref in STYLE_URL_RE.findall(value):
                     if not ref.strip().strip("'\"").startswith("#"):

@@ -58,6 +58,30 @@ class SvgTests(ValidatorTestCase):
         path = self.svg('<circle id="dot"/><use href="#dot"/>')
         self.assertEqual(vp.validate_svg_file(path, self.root), [])
 
+    def test_pinned_shields_logos_are_allowed(self) -> None:
+        for badge in ("github", "telegram"):
+            name = f"assets/community/{badge}.svg"
+            with self.subTest(badge=badge):
+                path = self.write(name, (vp.ROOT / name).read_text(encoding="utf-8"))
+                self.assertEqual(vp.validate_svg_file(path, self.root), [])
+
+    def test_pinned_logo_cannot_be_reused_in_another_svg(self) -> None:
+        name = "assets/community/github.svg"
+        path = self.write("assets/community/other.svg", (vp.ROOT / name).read_text(encoding="utf-8"))
+        self.assertTrue(any("unapproved embedded SVG logo" in e for e in vp.validate_svg_file(path, self.root)))
+
+    def test_wrong_logo_in_contact_badge_is_rejected(self) -> None:
+        name = "assets/community/telegram.svg"
+        path = self.write(name, (vp.ROOT / "assets/community/github.svg").read_text(encoding="utf-8"))
+        self.assertTrue(any("unapproved embedded SVG logo" in e for e in vp.validate_svg_file(path, self.root)))
+
+    def test_malformed_logo_data_is_rejected(self) -> None:
+        path = self.write(
+            "assets/community/github.svg",
+            '<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/svg+xml;base64,%"/></svg>',
+        )
+        self.assertTrue(any("unapproved embedded SVG logo" in e for e in vp.validate_svg_file(path, self.root)))
+
     def test_style_import_is_rejected(self) -> None:
         path = self.svg('<style>@import url(https://example.com/x.css);</style>')
         errors = vp.validate_svg_file(path, self.root)

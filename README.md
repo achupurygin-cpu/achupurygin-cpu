@@ -6,9 +6,7 @@
 
 ## About Me
 
-I'm a software developer and business informatics student building AI-powered tools, web applications, browser extensions, and digital products. I work across frontend, backend, and automation, with a focus on practical software and developer experience.
-
-**Focus** · AI agents and developer tools · Full-stack applications · Browser extensions · Automation and API integrations · Self-hosted solutions
+I'm a business informatics student working across frontend, backend, and automation. I focus on developer experience, practical API integrations, and software that's easy to self-host.
 
 ## Featured Projects
 
