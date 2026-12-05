@@ -15,6 +15,10 @@
     "sha256": "fcfe102ab5791a2f473817b1f5306afbad4da63fc6b3901acf3597ba617735ba",
     "url": "https://img.shields.io/badge/In%20active%20development-315BBA?style=flat-square"
   },
+  "footer-waving.svg": {
+    "sha256": "4f4e5fa9f5e0fbf6004f747604dfd5040e1c67d6f9d6531d0e18b1a8835718cc",
+    "url": "https://capsule-render.vercel.app/api?type=waving&height=78&color=0%3A122953%2C48%3A1D3D87%2C100%3A54247F&section=footer"
+  },
   "frontend-1.svg": {
     "sha256": "35a9174713260354789e1e4c915308263f8613f8e7ec3799ce103d094ce253b8",
     "url": "https://skills.syvixor.com/api/icons?i=reactjs%2Cnextjs%2Ctailwindcss&theme=dark&perline=3"
@@ -27,9 +31,9 @@
     "sha256": "ef36f68e9f91777494d93f0f9cf7694ac92cfeab973fda19d2fedbfd18fa9954",
     "url": "https://img.shields.io/badge/GitHub-2D4789?style=for-the-badge&logo=github&logoColor=white"
   },
-  "header-waving.svg": {
-    "sha256": "b274e71db4cdee4e9fcc2c51da24b3b33dadd314e81c5b3d4678a734ccdb0520",
-    "url": "https://capsule-render.vercel.app/api?type=waving&height=178&color=0%3A080F24%2C48%3A10204A%2C100%3A2D1248&section=header&text=Artem+Chupurygin&fontColor=FFFFFF&fontSize=67&fontAlignY=35"
+  "header-waving-v13.svg": {
+    "sha256": "5b0e56caeed13d15ff4a38d43c47aa51f87d4dadb344cc349ae1e613e1fbc8f2",
+    "url": "https://capsule-render.vercel.app/api?type=waving&height=178&color=0%3A07102C%2C48%3A0D235A%2C100%3A341057&section=header&text=Artem+Chupurygin&fontColor=FFFFFF&fontSize=67&fontAlignY=35"
   },
   "languages.svg": {
     "sha256": "fd4a3f6ff1abbd839cedba46cb0f447824fd610cbb05423e653bb07504bd547c",

@@ -252,9 +252,12 @@ class ReadmeTests(ValidatorTestCase):
         self.assertTrue(any("responsive image" in e for e in vp.validate_readme(readme, self.root)))
 
     def test_named_decorative_footer_has_empty_alt(self) -> None:
-        self.write("assets/community/footer.svg", "<svg/>")
-        readme = self.make_readme('<img src="assets/community/footer.svg" alt="" width="100%">')
-        self.assertEqual(vp.validate_readme(readme, self.root), [])
+        for name in ("footer.svg", "footer-waving.svg"):
+            with self.subTest(name=name):
+                path = f"assets/community/{name}"
+                self.write(path, "<svg/>")
+                readme = self.make_readme(f'<img src="{path}" alt="" width="100%">')
+                self.assertEqual(vp.validate_readme(readme, self.root), [])
 
     def test_content_image_without_alt_is_rejected(self) -> None:
         self.write("assets/shot.png", "not-a-real-image")
