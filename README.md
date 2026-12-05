@@ -1,26 +1,26 @@
 <div align="center">
-  <img src="assets/community/header.svg" alt="Artem Chupurygin" width="100%">
+  <p><img src="assets/community/header.svg" alt="Artem Chupurygin" width="100%"></p>
   <p><strong>Software Developer &amp; Product Builder</strong></p>
   <p>
-    <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram" width="130"></a>
-    <a href="https://github.com/achupurygin-cpu"><img src="assets/community/github.svg" alt="GitHub" width="110"></a>
+    <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram" width="134"></a>
+    <a href="https://github.com/achupurygin-cpu"><img src="assets/community/github.svg" alt="GitHub" width="113"></a>
   </p>
-  <img src="assets/community/typing.svg" alt="Building useful products; AI Agents &amp; Developer Tools; Full-Stack Development; Automation &amp; Integrations" width="354">
+  <img src="assets/community/typing.svg" alt="AI Agents &amp; Developer Tools; Full-Stack Development; Automation &amp; Integrations" width="338">
 </div>
 
 ## About Me
 
-I'm Artem Chupurygin, a business informatics student building AI-powered tools, developer utilities, web applications, and digital products. My work spans frontend, backend, automation, and self-hosted solutions, with a focus on practical software and developer experience.
+I'm Artem Chupurygin, a business informatics student building practical software and digital products with a focus on developer experience.
+
+**Current Focus:** AI agents and developer tools · Full-stack applications · Self-hosted software · Automation and integrations
 
 ## Featured Projects
 
 ### DevRelay
 
+A developer tool for **remotely managing AI agents, terminals, projects, and locally hosted websites** from another device. Planned as a free, open-source release.
+
 ![In active development](assets/community/devrelay.svg)
-
-A developer tool for **remotely managing AI agents, terminals, projects, and locally hosted websites** from another device.
-
-*Planned as a free, open-source release.*
 
 ### PageLoom
 
@@ -43,18 +43,12 @@ A digital product focused on simplifying visa-related processes.
 ## Tech Stack
 
 <div align="center">
-  <p><strong>Languages</strong><br>
-  <img src="assets/community/languages.svg" alt="Languages icons" width="196"><br>
-  <sub>Python · TypeScript · JavaScript · SQL</sub></p>
-  <p><strong>Frontend</strong><br>
-  <img src="assets/community/frontend-1.svg" alt="Frontend icons, group 1" width="149"> <img src="assets/community/frontend-2.svg" alt="Frontend icons, group 2" width="149"><br>
-  <sub>React · Next.js · Tailwind CSS · Vite · HTML · CSS</sub></p>
-  <p><strong>Backend</strong><br>
-  <img src="assets/community/backend.svg" alt="Backend icons" width="196"><br>
-  <sub>Node.js · FastAPI · PostgreSQL · SQLAlchemy</sub></p>
-  <p><strong>Infrastructure &amp; Tools</strong><br>
-  <img src="assets/community/tools.svg" alt="Infrastructure &amp; Tools icons" width="247"><br>
-  <sub>Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)</sub></p>
+  <p><strong>Languages &amp; Frontend</strong><br>
+  <img src="assets/community/languages.svg" alt="Language icons" width="201"> <img src="assets/community/frontend-1.svg" alt="Frontend framework icons" width="149"> <img src="assets/community/frontend-2.svg" alt="Frontend tooling icons" width="149"><br>
+  Python · TypeScript · JavaScript · SQL<br>
+  React · Next.js · Tailwind CSS · Vite · HTML · CSS</p>
+  <p><strong>Backend &amp; Tools</strong><br>
+  <img src="assets/community/backend.svg" alt="Backend icons" width="201"> <img src="assets/community/tools-1.svg" alt="Infrastructure and tool icons" width="149"> <img src="assets/community/tools-2.svg" alt="Testing and browser extension icons" width="97"><br>
+  Node.js · FastAPI · PostgreSQL · SQLAlchemy<br>
+  Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)</p>
 </div>
-
-<img src="assets/community/footer.svg" alt="" width="100%">

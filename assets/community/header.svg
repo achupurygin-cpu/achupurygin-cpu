@@ -1,26 +1,26 @@
 
       <svg
         width="854"
-        height="234"
-        viewBox="0 0 854 234"
+        height="174"
+        viewBox="0 0 854 174"
         xmlns="http://www.w3.org/2000/svg"
       >
         <style>
-      .text {   font-size: 76px;   font-weight: 700;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } .desc {   font-size: 20px;   font-weight: 500;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } 
+      .text {   font-size: 67px;   font-weight: 700;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } .desc {   font-size: 20px;   font-weight: 500;   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;  } 
       .text, .desc {   animation: fadeIn 1.2s ease-in-out forwards;  } @keyframes fadeIn {   from {     opacity: 0;   }   to {     opacity: 1;   }  } 
     </style>
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 854 234"
+          viewBox="0 0 854 174"
         >
           <defs>
               <linearGradient id="linear" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#122451"/><stop offset="48%" stop-color="#2057B8"/><stop offset="100%" stop-color="#6533A7"/>
+                <stop offset="0%" stop-color="#101938"/><stop offset="48%" stop-color="#263F88"/><stop offset="100%" stop-color="#542988"/>
               </linearGradient>
             </defs>
-          <path fill="url(#linear)"  fill-opacity="1" d="m 0 0 T 0 184 Q 110 59 220 169 T 440 174 T 660 164 T 880 189 T 880 0 z"></path>
+          <rect xmlns="http://www.w3.org/2000/svg"  rx="4.5" height="174" width="100%" fill="url(#linear)" stroke-opacity="1"/>
         </svg>
-         <text text-anchor="middle" dominant-baseline="middle" x="50%" y="31%" class="text" style="fill:#FFFFFF;" stroke="#none" stroke-width="1" >Artem Chupurygin</text>
+         <text text-anchor="middle" dominant-baseline="middle" x="50%" y="53%" class="text" style="fill:#F6F8FF;" stroke="#none" stroke-width="1" >Artem Chupurygin</text>
         
       </svg>
     
