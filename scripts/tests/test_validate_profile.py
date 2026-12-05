@@ -59,7 +59,7 @@ class SvgTests(ValidatorTestCase):
         self.assertEqual(vp.validate_svg_file(path, self.root), [])
 
     def test_pinned_shields_logos_are_allowed(self) -> None:
-        for badge in ("github", "telegram"):
+        for badge in ("github", "telegram", "chrome-store"):
             name = f"assets/community/{badge}.svg"
             with self.subTest(badge=badge):
                 path = self.write(name, (vp.ROOT / name).read_text(encoding="utf-8"))
@@ -169,9 +169,9 @@ class ReadmeTests(ValidatorTestCase):
             "README.md",
             "# Test\n\n"
             f"{body}\n\n"
+            "## About Me\n\n"
             "## Featured Projects\n\n"
-            "## Tech Stack\n\n"
-            "## Contact\n",
+            "## Tech Stack\n",
         )
 
     def test_valid_readme(self) -> None:
@@ -181,6 +181,26 @@ class ReadmeTests(ValidatorTestCase):
             "[GitHub](https://github.com/achupurygin-cpu)"
         )
         self.assertEqual(vp.validate_readme(readme, self.root), [])
+
+    def test_badge_link_checks_both_image_and_destination(self) -> None:
+        self.write("assets/store.svg", "<svg/>")
+        readme = self.make_readme(
+            "[![Chrome Web Store](assets/store.svg)](https://chromewebstore.google.com/detail/example)"
+        )
+        self.assertEqual(vp.validate_readme(readme, self.root), [])
+        readme = self.make_readme("[![Store](assets/store.svg)](https://example.com/store)")
+        self.assertTrue(any("external host" in e for e in vp.validate_readme(readme, self.root)))
+        readme = self.make_readme("[![Store](assets/missing.svg)](https://chromewebstore.google.com/detail/example)")
+        self.assertTrue(any("missing" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_badge_link_rejects_missing_relative_destination(self) -> None:
+        self.write("assets/store.svg", "<svg/>")
+        readme = self.make_readme("[![Store](assets/store.svg)](missing.md)")
+        self.assertTrue(any("missing.md" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_about_must_precede_projects_and_stack(self) -> None:
+        readme = self.write("README.md", "## Featured Projects\n\n## About Me\n\n## Tech Stack\n")
+        self.assertTrue(any("out of order" in e for e in vp.validate_readme(readme, self.root)))
 
     def test_missing_image_is_rejected(self) -> None:
         readme = self.make_readme("![shot](assets/missing.png)")

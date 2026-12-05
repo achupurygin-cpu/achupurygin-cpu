@@ -61,9 +61,10 @@ IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_SVG_BYTES = 1_000_000
 
-# Shields serializes its stock contact marks as embedded SVG <image>s.
+# Shields serializes its stock brand marks as embedded SVG <image>s.
 # Review new logo bytes before updating these pins; all other data URLs fail.
 SHIELDS_LOGO_DIGESTS = {
+    "assets/community/chrome-store.svg": "b7de79dc95fd3c2d609c47294de225c2ae8f32b8008396dd4f845c335b6b02cb",
     "assets/community/github.svg": "09e8e8015b71b09dbb164eb3792a6c88f380cfb72261eeab1ccc1648505343da",
     "assets/community/telegram.svg": "a2fae1f69c2339c320534ea7265db6063bba4d6e3a238a252b3cf61ef7003088",
 }
@@ -107,7 +108,9 @@ EXTERNAL_REF_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)")
 
 MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_IMG_RE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
-MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+MD_LINK_RE = re.compile(
+    r'(?<!!)\[(!\[[^\]]*\]\([^)\n]+\)|[^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)'
+)
 HTML_A_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
 URL_RE = re.compile(r"(?:https?:)?//[^\s\)\"'<>]+")
 STYLE_URL_RE = re.compile(r"url\(([^)]+)\)", re.IGNORECASE)
@@ -346,8 +349,9 @@ def validate_readme(readme: Path, root: Path) -> list[str]:
     if re.search(r"<table\b", text, re.IGNORECASE):
         errors.append("README.md: tables are not used for the project layout")
 
-    order = ["Featured Projects", "Tech Stack", "Contact"]
-    positions = [text.find(name) for name in order]
+    order = ["## About Me", "## Featured Projects", "## Tech Stack"]
+    normal_headings = [line.rstrip() for line in headings]
+    positions = [normal_headings.index(name) if name in normal_headings else -1 for name in order]
     if any(position < 0 for position in positions):
         errors.append("README.md: a required section is missing")
     elif positions != sorted(positions):
@@ -384,8 +388,6 @@ def validate_readme(readme: Path, root: Path) -> list[str]:
 
     for match in MD_LINK_RE.finditer(text):
         errors.extend(validate_reference(match.group(2), "README.md", root))
-    # Markdown images can also be the label of a link. The generic URL scan
-    # still checks those destinations when they are absolute.
     for match in HTML_A_RE.finditer(text):
         href = attr(match.group(0), "href")
         if href:

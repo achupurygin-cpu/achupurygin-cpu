@@ -1,58 +1,58 @@
 <div align="center">
-  <img src="assets/community/header.svg" alt="Artem Chupurygin" width="100%">
+  <p><img src="assets/community/header-waving.svg" alt="Artem Chupurygin" width="100%"></p>
   <p><strong>Software Developer &amp; Product Builder</strong></p>
-  <img src="assets/community/typing.svg" alt="Building useful digital products; AI Agents &amp; Developer Tools; Full-Stack Development; Automation &amp; Integrations" width="340">
+  <p>
+    <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram" width="134"></a>
+    <a href="https://github.com/achupurygin-cpu"><img src="assets/community/github.svg" alt="GitHub" width="113"></a>
+  </p>
+  <img src="assets/community/typing.svg" alt="AI Agents &amp; Developer Tools; Full-Stack Development; Automation &amp; Integrations" width="338">
 </div>
 
 ## About Me
 
-I'm a business informatics student working across frontend, backend, and automation. I focus on developer experience, practical API integrations, and software that's easy to self-host.
+I'm Artem Chupurygin, a business informatics student building practical software and digital products with a focus on developer experience.
+
+**Current Focus:** AI agents and developer tools · Full-stack applications · Self-hosted software · Automation and integrations
 
 ## Featured Projects
 
-### DevRelay ![In active development](assets/community/devrelay.svg)
+### DevRelay
 
-A developer tool for remotely managing AI agents, terminals, projects, and locally hosted websites from another device. Planned as a free, open-source release.
+A developer tool for **remotely managing AI agents, terminals, projects, and locally hosted websites** from another device. Planned as a free, open-source release.
 
-### PageLoom ![Available](assets/community/pageloom.svg)
+![In active development](assets/community/devrelay.svg)
 
-A browser extension for full-page screenshots, image editing, visual comparison, and local capture workflows.
+### PageLoom
 
-Published by Viremo Labs · [Chrome Web Store](https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban)
+A browser extension for full-page screenshots, image editing, visual comparison, and local capture workflows. Published by Viremo Labs.
 
-### AmurMedTour ![Live](assets/community/amurmedtour.svg)
+![Available](assets/community/pageloom.svg) [![Chrome Web Store](assets/community/chrome-store.svg)](https://chromewebstore.google.com/detail/pcbmioklcbbbnplhhicanfekhjemaban)
+
+### AmurMedTour
 
 A medical tourism website helping patients explore treatment options, understand travel logistics, and connect with service coordinators.
 
-[Visit Website](https://amurmedtour.ru/)
+![Live](assets/community/amurmedtour.svg) [![Visit Website](assets/community/website.svg)](https://amurmedtour.ru/)
 
-### Passfera ![In development](assets/community/passfera.svg)
+### Passfera
 
 A digital product focused on simplifying visa-related processes.
 
+![In development](assets/community/passfera.svg)
+
 ## Tech Stack
 
-**Languages**<br>
-Python · TypeScript · JavaScript · SQL<br>
-<img src="assets/community/languages.svg" alt="Languages icons" width="180">
-
-**Frontend**<br>
-React · Next.js · Tailwind CSS · Vite · HTML · CSS<br>
-<img src="assets/community/frontend.svg" alt="Frontend icons" width="274">
-
-**Backend**<br>
-Node.js · FastAPI · PostgreSQL · SQLAlchemy<br>
-<img src="assets/community/backend.svg" alt="Backend icons" width="180">
-
-**Infrastructure & Tools**<br>
-Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)<br>
-<img src="assets/community/tools.svg" alt="Infrastructure &amp; Tools icons" width="228">
-
-## Contact
-
-<p align="center">
-  <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram"></a>
-  <a href="https://github.com/achupurygin-cpu"><img src="assets/community/github.svg" alt="GitHub"></a>
-</p>
-
-<img src="assets/community/footer.svg" alt="" width="100%">
+<div align="center">
+  <p><strong>Languages</strong><br>
+  <img src="assets/community/languages.svg" alt="Language icons" width="196"><br>
+  Python · TypeScript · JavaScript · SQL</p>
+  <p><strong>Frontend</strong><br>
+  <img src="assets/community/frontend-1.svg" alt="Frontend framework icons" width="149"> <img src="assets/community/frontend-2.svg" alt="Frontend tooling icons" width="149"><br>
+  React · Next.js · Tailwind CSS · Vite · HTML · CSS</p>
+  <p><strong>Backend</strong><br>
+  <img src="assets/community/backend.svg" alt="Backend icons" width="196"><br>
+  Node.js · FastAPI · PostgreSQL · SQLAlchemy</p>
+  <p><strong>Infrastructure &amp; Tools</strong><br>
+  <img src="assets/community/tools.svg" alt="Infrastructure and tool icons" width="247"><br>
+  Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)</p>
+</div>

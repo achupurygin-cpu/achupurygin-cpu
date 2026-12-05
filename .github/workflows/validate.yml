@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - redesign/profile-2026
+      - redesign/premium-blue-v2
   pull_request:
   workflow_dispatch:
 
