@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="64" viewBox="0 0 1600 64" role="img" aria-labelledby="t">
-<title id="t">Passfera route line</title>
-<path d="M80 34 C 360 10, 620 56, 900 32" fill="none" stroke="#6FA79E" stroke-opacity="0.70" stroke-width="5" stroke-linecap="round"/>
-<path d="M900 32H1520" fill="none" stroke="#6FA79E" stroke-opacity="0.50" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 14"/>
-<circle cx="80" cy="34" r="9" fill="#6FA79E"/>
-<circle cx="900" cy="32" r="10" fill="#0E1315" stroke="#6FA79E" stroke-width="4"/>
-<path d="M1508 24L1520 32L1508 40" fill="none" stroke="#6FA79E" stroke-opacity="0.70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

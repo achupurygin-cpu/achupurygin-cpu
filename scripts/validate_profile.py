@@ -12,8 +12,9 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
+from html import unescape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
@@ -24,6 +25,11 @@ ALLOWED_EXTERNAL_HOSTS = {
     "chromewebstore.google.com",
     "amurmedtour.ru",
 }
+
+# Approved image services do not become approved link destinations. The
+# current README uses checked-in generator outputs, including its animation.
+ALLOWED_IMAGE_SOURCES = {("readme-typing-svg.demolab.com", "/")}
+DECORATIVE_IMAGES = {"assets/community/footer.svg"}
 
 # Only the profile repository itself is approved for public own-repo links.
 # Add a repository here only after it has been approved for publication.
@@ -111,7 +117,7 @@ def relative(path: Path, root: Path) -> str:
 
 
 def attr(tag: str, name: str) -> str | None:
-    match = re.search(rf"\b{name}\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", tag, re.IGNORECASE)
+    match = re.search(rf"\s{name}\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", tag, re.IGNORECASE)
     if not match:
         return None
     return match.group(1) if match.group(1) is not None else match.group(2)
@@ -119,7 +125,7 @@ def attr(tag: str, name: str) -> str | None:
 
 def check_own_repo(reference: str, source: str) -> list[str]:
     errors = []
-    for match in OWN_REPO_RE.finditer(reference):
+    for match in OWN_REPO_RE.finditer(unquote(unescape(reference))):
         repo = match.group(1).lower()
         if repo not in ALLOWED_OWN_REPOS:
             errors.append(
@@ -129,13 +135,16 @@ def check_own_repo(reference: str, source: str) -> list[str]:
 
 
 def check_external(url: str, source: str) -> list[str]:
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return [f"{source}: invalid external URL"]
     errors = []
     host = (parsed.hostname or "").lower()
     if host not in ALLOWED_EXTERNAL_HOSTS:
         errors.append(f"{source}: external host is not approved: {url}")
-    if parsed.username or parsed.password:
-        errors.append(f"{source}: URL contains credentials: {url}")
+    if parsed.username is not None or parsed.password is not None:
+        errors.append(f"{source}: URL contains credentials")
     errors.extend(check_own_repo(url, source))
     return errors
 
@@ -146,7 +155,7 @@ def validate_reference(
     root: Path,
 ) -> list[str]:
     """Validate one link or image reference."""
-    ref = reference.strip()
+    ref = unescape(reference).strip()
     if not ref:
         return [f"{source}: empty reference"]
     if ref.startswith("#"):
@@ -154,7 +163,10 @@ def validate_reference(
     if ref.startswith("//"):
         return check_external("https:" + ref, source)
 
-    parsed = urlparse(ref)
+    try:
+        parsed = urlparse(ref)
+    except ValueError:
+        return [f"{source}: invalid link URL"]
     if parsed.scheme in ("http", "https"):
         return check_external(ref, source)
     if parsed.scheme:
@@ -182,17 +194,28 @@ def validate_image(
     width: int | None = None,
 ) -> list[str]:
     errors = []
-    ref = reference.strip()
+    ref = unescape(reference).strip()
     if not ref:
         return [f"{source}: image without a source"]
     if is_external(ref):
-        return [f"{source}: external image is not allowed: {ref}"]
+        if not ref.startswith("https://"):
+            return [f"{source}: external image must use HTTPS"]
+        try:
+            url = urlparse(ref)
+            approved = (url.hostname, url.path) in ALLOWED_IMAGE_SOURCES
+            canonical_host = url.netloc == url.hostname
+        except ValueError:
+            return [f"{source}: invalid external image URL"]
+        if not approved or not canonical_host or url.params or url.fragment:
+            return [f"{source}: external image source is not approved"]
+        if not alt or not alt.strip():
+            errors.append(f"{source}: external image needs alt text")
+        return errors + check_own_repo(ref, source)
 
     clean = ref.split("#", 1)[0].split("?", 1)[0]
     path = (root / clean).resolve()
-    rel = relative(path, root)
     try:
-        path.relative_to(root.resolve())
+        rel = path.relative_to(root.resolve()).as_posix()
     except ValueError:
         return [f"{source}: image escapes the repository: {ref}"]
     if not path.is_file():
@@ -207,7 +230,7 @@ def validate_image(
     elif not alt.strip():
         # Explicit empty alt is valid for small decorative marks and icons.
         decorative = width is not None and width <= 32
-        decorative = decorative or "/marks/" in f"/{rel}" or "/icons/" in f"/{rel}"
+        decorative = decorative or rel in DECORATIVE_IMAGES or "/marks/" in f"/{rel}" or "/icons/" in f"/{rel}"
         if not decorative:
             errors.append(f"{source}: content image needs alt text: {ref}")
     return errors
@@ -294,15 +317,17 @@ def validate_readme(readme: Path, root: Path) -> list[str]:
     if re.search(r"<table\b", text, re.IGNORECASE):
         errors.append("README.md: tables are not used for the project layout")
 
-    order = ["Featured Projects", "Technical Toolkit", "Contact"]
+    order = ["Featured Projects", "Tech Stack", "Contact"]
     positions = [text.find(name) for name in order]
     if any(position < 0 for position in positions):
         errors.append("README.md: a required section is missing")
     elif positions != sorted(positions):
         errors.append("README.md: required sections are out of order")
 
+    image_urls = []
     for match in MD_IMAGE_RE.finditer(text):
         alt = match.group(1)
+        image_urls.append(match.span(2))
         errors.extend(
             validate_image(match.group(2), alt, "README.md", root)
         )
@@ -320,16 +345,25 @@ def validate_readme(readme: Path, root: Path) -> list[str]:
         if src is None:
             errors.append("README.md: <img> without src")
             continue
+        src_attr = re.search(r"\ssrc\s*=\s*([\"'])(.*?)\1", tag, re.IGNORECASE)
+        if src_attr:
+            start, end = src_attr.span(2)
+            image_urls.append((match.start() + start, match.start() + end))
         errors.extend(validate_image(src, alt, "README.md", root, width=width))
+    if re.search(r"<source\b|\ssrcset\s*=", text, re.IGNORECASE):
+        errors.append("README.md: responsive image sources are not supported by this validator")
 
     for match in MD_LINK_RE.finditer(text):
         errors.extend(validate_reference(match.group(2), "README.md", root))
+    # Markdown images can also be the label of a link. The generic URL scan
+    # still checks those destinations when they are absolute.
     for match in HTML_A_RE.finditer(text):
         href = attr(match.group(0), "href")
         if href:
             errors.extend(validate_reference(href, "README.md", root))
     for match in URL_RE.finditer(text):
-        errors.extend(validate_reference(match.group(0), "README.md", root))
+        if not any(start <= match.start() < end for start, end in image_urls):
+            errors.extend(validate_reference(match.group(0), "README.md", root))
 
     # Deduplicate repeated URLs in image links.
     return list(dict.fromkeys(errors))

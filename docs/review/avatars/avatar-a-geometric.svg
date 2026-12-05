@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
-<title id="t">Geometric AC monogram</title>
-<desc id="d">Graphite avatar with a teal open ring forming a C and an off-white chevron forming an A.</desc>
-<rect width="512" height="512" fill="#0E1315"/>
-<path d="M394 140 A180 180 0 1 0 394 372" fill="none" stroke="#6FA79E" stroke-width="38" stroke-linecap="round"/>
-<path d="M176 360 L256 190 L336 360" fill="none" stroke="#F2F5F4" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M208 300H304" stroke="#F2F5F4" stroke-width="34" stroke-linecap="round"/>
-</svg>

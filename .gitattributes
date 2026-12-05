@@ -1,0 +1,2 @@
+# Keep the generator responses byte-for-byte, including upstream whitespace.
+assets/community/*.svg -text whitespace=-trailing-space,-blank-at-eof

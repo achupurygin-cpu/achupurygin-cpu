@@ -146,7 +146,7 @@ class ReadmeTests(ValidatorTestCase):
             "# Test\n\n"
             f"{body}\n\n"
             "## Featured Projects\n\n"
-            "## Technical Toolkit\n\n"
+            "## Tech Stack\n\n"
             "## Contact\n",
         )
 
@@ -167,6 +167,50 @@ class ReadmeTests(ValidatorTestCase):
         readme = self.make_readme("![shot](https://example.com/x.png)")
         errors = vp.validate_readme(readme, self.root)
         self.assertTrue(any("external image" in error for error in errors))
+
+    def test_allowed_external_images_in_both_syntaxes(self) -> None:
+        url = "https://readme-typing-svg.demolab.com/?size=17&lines=Hello"
+        readme = self.make_readme(
+            f'![Typing text]({url})\n\n<img alt="Typing text" src="{url.replace("&", "&amp;")}">'
+        )
+        self.assertEqual(vp.validate_readme(readme, self.root), [])
+
+    def test_image_service_is_not_an_allowed_link(self) -> None:
+        url = "https://readme-typing-svg.demolab.com/?lines=Hello"
+        readme = self.make_readme(f"![Typing text]({url})\n\n[Same URL]({url})")
+        self.assertTrue(any("external host" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_image_source_rejects_alternate_transport_and_authority(self) -> None:
+        host = "readme-typing-svg.demolab.com"
+        for url in (
+            f"http://{host}/", f"//{host}/", f"https://{host}/other",
+            f"https://{host}:444/", f"https://{host}.example.org/",
+            f"https://user:pass@{host}/", f"https://{host}/#section",
+        ):
+            with self.subTest(url=url):
+                self.assertTrue(vp.validate_image(url, "Typing", "test", self.root))
+
+    def test_external_image_requires_alt(self) -> None:
+        readme = self.make_readme("![](https://readme-typing-svg.demolab.com/?lines=Hello)")
+        self.assertTrue(any("alt text" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_encoded_own_repo_in_image_url_is_rejected(self) -> None:
+        url = (
+            "https://readme-typing-svg.demolab.com/?lines="
+            "https%3A%2F%2Fgithub.com%2Fachupurygin-cpu%2F" + "example-private-repo"
+        )
+        readme = self.make_readme(f"![Typing text]({url})")
+        self.assertTrue(any("own repository" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_unchecked_srcset_is_rejected(self) -> None:
+        self.write("assets/icon.png", "not-a-real-image")
+        readme = self.make_readme('<img alt="Icon" src="assets/icon.png" srcset="https://example.com/x.png 2x">')
+        self.assertTrue(any("responsive image" in e for e in vp.validate_readme(readme, self.root)))
+
+    def test_named_decorative_footer_has_empty_alt(self) -> None:
+        self.write("assets/community/footer.svg", "<svg/>")
+        readme = self.make_readme('<img src="assets/community/footer.svg" alt="" width="100%">')
+        self.assertEqual(vp.validate_readme(readme, self.root), [])
 
     def test_content_image_without_alt_is_rejected(self) -> None:
         self.write("assets/shot.png", "not-a-real-image")
