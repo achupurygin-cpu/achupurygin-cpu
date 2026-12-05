@@ -1,5 +1,5 @@
 <div align="center">
-  <p><img src="assets/community/header-waving.svg" alt="Artem Chupurygin" width="100%"></p>
+  <p><img src="assets/community/header-waving-v13.svg" alt="Artem Chupurygin" width="100%"></p>
   <p><strong>Software Developer &amp; Product Builder</strong></p>
   <p>
     <a href="https://t.me/quirkyranger"><img src="assets/community/telegram.svg" alt="Telegram" width="134"></a>
@@ -56,3 +56,5 @@ A digital product focused on simplifying visa-related processes.
   <img src="assets/community/tools.svg" alt="Infrastructure and tool icons" width="247"><br>
   Docker · Git · GitHub Actions · Playwright · Chrome Extensions (MV3)</p>
 </div>
+
+<img src="assets/community/footer-waving.svg" alt="" width="100%">

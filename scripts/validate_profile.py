@@ -31,7 +31,7 @@ ALLOWED_EXTERNAL_HOSTS = {
 # Approved image services do not become approved link destinations. The
 # current README uses checked-in generator outputs, including its animation.
 ALLOWED_IMAGE_SOURCES = {("readme-typing-svg.demolab.com", "/")}
-DECORATIVE_IMAGES = {"assets/community/footer.svg"}
+DECORATIVE_IMAGES = {"assets/community/footer.svg", "assets/community/footer-waving.svg"}
 
 # Only the profile repository itself is approved for public own-repo links.
 # Add a repository here only after it has been approved for publication.
