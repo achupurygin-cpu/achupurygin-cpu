@@ -1,0 +1,33 @@
+name: Validate profile
+
+on:
+  push:
+    branches:
+      - main
+      - redesign/profile-2026
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate README, links and assets
+        run: python3 scripts/validate_profile.py
+
+      - name: Run validator tests
+        run: python3 -m unittest discover -s scripts/tests -v

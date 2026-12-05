@@ -1,0 +1,54 @@
+{
+  "amurmedtour.svg": {
+    "url": "https://img.shields.io/badge/Live-21664C?style=flat-square",
+    "sha256": "46c3a8e69a71f88afb5c4919cbdcb15059a8fd3f3b7e8f594e01832a9705029f"
+  },
+  "backend.svg": {
+    "url": "https://skills.syvixor.com/api/icons?i=nodejs%2Cfastapi%2Cpostgresql%2Csqlalchemy&theme=dark&perline=5",
+    "sha256": "413d5c803d88ebe65a4ef00b9c113a5fddc5dbe5b469361df39fabff42870278"
+  },
+  "devrelay.svg": {
+    "url": "https://img.shields.io/badge/In%20active%20development-315BBA?style=flat-square",
+    "sha256": "fcfe102ab5791a2f473817b1f5306afbad4da63fc6b3901acf3597ba617735ba"
+  },
+  "footer.svg": {
+    "url": "https://capsule-render.vercel.app/api?type=waving&color=0%3A122651%2C55%3A234EB5%2C100%3A6B32BA&height=58&section=footer",
+    "sha256": "e4283022378f0826ee0ed9de67e6ed478e4f54f38c853d5a5199bc90b6cf8c11"
+  },
+  "frontend.svg": {
+    "url": "https://skills.syvixor.com/api/icons?i=reactjs%2Cnextjs%2Ctailwindcss%2Cvite%2Chtml%2Ccss&theme=dark&perline=6",
+    "sha256": "b862473fad3d474bba1a8fabbd7bb2e72ac9de48eee78523656df3713d56628e"
+  },
+  "github.svg": {
+    "url": "https://img.shields.io/badge/GitHub-315BBA?style=for-the-badge&logo=github&logoColor=white",
+    "sha256": "49176ff4b0ef75a148c9e62576b952477a8ed2947a5852a9b2cc513ea8b125be"
+  },
+  "header.svg": {
+    "url": "https://capsule-render.vercel.app/api?type=waving&color=0%3A122651%2C55%3A234EB5%2C100%3A6B32BA&height=218&section=header&text=Artem+Chupurygin&fontColor=FFFFFF&fontSize=86&fontAlignY=43&animation=fadeIn",
+    "sha256": "28e9e280b66691832d168d8cec41b0fedbb53db60a0a52269390a92bdee76001"
+  },
+  "languages.svg": {
+    "url": "https://skills.syvixor.com/api/icons?i=python%2Ctypescript%2Cjavascript%2Csql&theme=dark&perline=5",
+    "sha256": "fd4a3f6ff1abbd839cedba46cb0f447824fd610cbb05423e653bb07504bd547c"
+  },
+  "pageloom.svg": {
+    "url": "https://img.shields.io/badge/Available-21664C?style=flat-square",
+    "sha256": "099262a16244f5db1c3ed57e1522360df5dbf6b508c5be72a85bffd11e4a3720"
+  },
+  "passfera.svg": {
+    "url": "https://img.shields.io/badge/In%20development-62439A?style=flat-square",
+    "sha256": "ab0e4593dd54078d958a86caedbde335a0cfde2b82137574e111e971f0a70049"
+  },
+  "telegram.svg": {
+    "url": "https://img.shields.io/badge/Telegram-315BBA?style=for-the-badge&logo=telegram&logoColor=white",
+    "sha256": "37808869eeee2816e2e19425ea37701f817121661b4c2ec42808db783f7c3ff9"
+  },
+  "tools.svg": {
+    "url": "https://skills.syvixor.com/api/icons?i=docker%2Cgit%2Cgithubactions%2Cplaywright%2Cgooglechrome&theme=dark&perline=5",
+    "sha256": "a84e23201d9b129ccd17f82e1fe80d3c09579cabec0b23d35b5221bec1c57cca"
+  },
+  "typing.svg": {
+    "url": "https://readme-typing-svg.demolab.com/?font=monospace&weight=600&size=17&duration=2550&pause=1450&color=D5E1FF&background=161B22&center=true&vCenter=true&width=352&height=34&lines=Building+useful+digital+products%3BAI+Agents+%26+Developer+Tools%3BFull-Stack+Development%3BAutomation+%26+Integrations",
+    "sha256": "999890818df4bb1ad206d6229058570f922a84c91ef9df05229897c4f437f954"
+  }
+}
